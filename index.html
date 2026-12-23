@@ -26,6 +26,9 @@ body{background:#0a1a0a;font-family:Arial,sans-serif;overflow:hidden;color:white
 .bvk-special .lbl{position:absolute;bottom:-1px;left:0;right:0;background:rgba(0,0,0,.75);color:#FFD700;font-size:10px;font-weight:900;text-align:center;padding:2px 0}
 .bomb{position:absolute;font-size:52px;z-index:12;animation:bombFall linear forwards;padding:12px;margin:-12px}
 @keyframes bombFall{from{top:150px}to{top:85%}}
+#vikaBanner{position:absolute;top:200px;left:-100%;z-index:25;white-space:nowrap;background:linear-gradient(90deg,#ff4081,#FFD700);color:#fff;padding:10px 22px;border-radius:30px;font-weight:900;font-size:19px;text-shadow:1px 1px 0 #000;box-shadow:0 0 20px #ff4081;display:none;pointer-events:auto}
+#vikaBanner.walk{animation:vikaWalk 6s linear infinite}
+@keyframes vikaWalk{from{left:-100%}to{left:110%}}
 #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none;pointer-events:none}
 #btnStart{position:absolute;top:62%;left:50%;transform:translate(-50%,-50%);background:#FFD700;color:#000;border:none;padding:20px 38px;border-radius:30px;font-size:22px;font-weight:900;z-index:20;box-shadow:0 6px 0 #b8860b}
 #tapHint{position:absolute;top:72%;left:0;right:0;text-align:center;font-size:14px;font-weight:900;text-shadow:1px 1px 0 #000;z-index:19;pointer-events:none}
@@ -42,6 +45,7 @@ body{background:#0a1a0a;font-family:Arial,sans-serif;overflow:hidden;color:white
 <div id="title">BVK DUCK SHOOTER<small>10 LEVEL • LOGO BVK = +25 BVK • TAMAT SEMPURNA = 100 BVK ASLI!</small></div>
 <div id="progress"><div id="bar"></div></div>
 <div id="timer">⏰ <span id="timeTxt">30</span> detik • ⭐ <span id="perfectTxt">SEMPURNA</span></div>
+<div id="vikaBanner">💕 BO-VIKA ( VINO &amp; CHKA ) 💕</div>
 <div id="centerMsg"></div>
 <button id="btnStart">▶ MULAI MAIN</button>
 <div id="tapHint">atau TAP LAYAR DIMANA AJA buat mulai</div>
@@ -57,7 +61,7 @@ let levels={
 2:{target:12,time:30,dur:6,bomb:0.12,name:"MULAI NGEBUT",desc:"Bebek EMAS muncul! +10 BVK"},
 3:{target:15,time:30,dur:5,bomb:0.16,name:"BEBEK EMAS",desc:"Bebek EMAS makin banyak!"},
 4:{target:15,time:30,dur:4.5,bomb:0.20,name:"BOSS DATANG!",desc:"BOSS muncul! Tembak 3x = +50 BVK!"},
-5:{target:18,time:30,dur:4,bomb:0.22,name:"MODE CHAOS",desc:"Bebek + Bom makin banyak!"},
+5:{target:18,time:30,dur:4,bomb:0.22,name:"BO-VIKA 💕",desc:"Spesial! Tulisan BO-VIKA (VINO & CHKA) berjalan! Tap = +10 BVK!"},
 6:{target:20,time:25,dur:3.5,bomb:0.25,name:"HUJAN BOM",desc:"Jangan kena bom biar tetap SEMPURNA!"},
 7:{target:20,time:25,dur:3,bomb:0.28,name:"SUPER NGEBUT",desc:"Semua bebek ngebut!"},
 8:{target:22,time:25,dur:2.2,bomb:0.45,name:"NERAKA BEBEK",desc:"BOM 45%! Bom jatuh cepet!"},
@@ -85,6 +89,10 @@ document.getElementById('levelUp').style.display='none';
 document.getElementById('claimBtn').style.display='none';
 document.querySelectorAll('.bvk-special').forEach(e=>e.remove());
 clearTimeout(bvkTimer);clearTimeout(bvkRemoveTimer);
+// TAMPILKAN BANNER HANYA DI LEVEL 5
+let banner=document.getElementById('vikaBanner');
+if(level==5){banner.style.display='block';banner.classList.add('walk');showMsg('💕 BO-VIKA (VINO & CHKA) 💕');}
+else{banner.style.display='none';banner.classList.remove('walk');}
 updateUI();showMsg('LEVEL '+level+' - '+cfg.name);
 clearInterval(timerInt);clearInterval(spawnInt);
 timerInt=setInterval(()=>{timeLeft--;updateUI();if(timeLeft<=0)gameOver(false);},1000);
@@ -95,7 +103,6 @@ bvkTimer=setTimeout(spawnBVK,1200);
 }
 function spawnBVK(){
 if(!playing)return;
-// CEGAH NUMPUK: kalau udah ada logo, jangan bikin lagi
 if(document.querySelector('.bvk-special')){bvkTimer=setTimeout(spawnBVK,1000);return;}
 let game=document.getElementById('game');
 let div=document.createElement('div');
@@ -151,37 +158,11 @@ setTimeout(()=>d.remove(),8000);
 }
 function gameOver(win){
 playing=false;clearInterval(timerInt);clearInterval(spawnInt);clearTimeout(bvkTimer);clearTimeout(bvkRemoveTimer);
+document.getElementById('vikaBanner').style.display='none';
+document.getElementById('vikaBanner').classList.remove('walk');
 document.querySelectorAll('.duck,.bomb,.bvk-special').forEach(e=>e.remove());
 if(win){
 if(level>=10){
 balance+=500;updateUI();
 document.getElementById('luTitle').innerText='KAMU TAMAT!';
-if(perfectRun){document.getElementById('luDesc').innerHTML='LEGENDA BVK! PERFECT RUN!<br>Bonus +500 BVK!<br>Saldo: '+balance+' BVK<br><br>Klaim 100 BVK ASLI!';document.getElementById('claimBtn').style.display='block';}
-else{document.getElementById('luDesc').innerHTML='Kamu tamat! Tapi bukan Perfect.<br>Bonus +500 BVK!<br>Saldo: '+balance+' BVK';document.getElementById('claimBtn').style.display='none';}
-document.getElementById('luBtn').innerText='MAIN LAGI DARI LEVEL 1';
-document.getElementById('levelUp').style.display='flex';return;
-}
-level++;let cfg=levels[level];
-document.getElementById('luTitle').innerText='LEVEL '+level+'!';
-document.getElementById('luDesc').innerHTML=cfg.name+'<br>'+cfg.desc+'<br>Saldo: '+balance+' BVK';
-document.getElementById('luBtn').innerText='LANJUT LEVEL '+level;
-document.getElementById('levelUp').style.display='flex';
-}else{
-perfectRun=false;updateUI();showMsg('WAKTU HABIS!');
-document.getElementById('btnStart').style.display='block';
-document.getElementById('tapHint').style.display='block';
-document.getElementById('btnStart').innerText='COBA LAGI LEVEL '+level;
-}
-}
-document.getElementById('btnStart').addEventListener('pointerdown',startGame);
-document.getElementById('game').addEventListener('pointerdown',()=>{if(!playing && document.getElementById('levelUp').style.display!=='flex') startGame();});
-document.getElementById('luBtn').addEventListener('pointerdown',()=>{if(level>=10) level=1; startGame();});
-document.getElementById('claimBtn').addEventListener('pointerdown',()=>{
-let code='BVK-PERFECT-'+Date.now().toString().slice(-6);
-let msg=encodeURIComponent('Halo Dev BVK! Saya TAMAT 10 LEVEL SEMPURNA!\nSaldo: '+balance+' BVK\nBVK Ditangkap: '+bvkCaught+'x\nKode: '+code+'\nMau klaim 100 BVK ASLI dong!');
-window.open(TELEGRAM_LINK+'?text='+msg,'_blank');
-});
-updateUI();
-</script>
-</body>
-</html>
+if(perfectRun){document.getElementById('luDesc').innerHTML='LEGENDA BVK! PERF
