@@ -21,8 +21,8 @@
   @keyframes flyL{from{left:110vw} to{left:-80px}}
   .gold{filter:drop-shadow(0 0 12px gold)}
   .boss{font-size:92px !important;filter:drop-shadow(0 0 15px red)}
-  .bvk-special{width:92px;height:92px;border-radius:50%;border:3px solid #FFD700;box-shadow:0 0 18px #FFD700, 0 0 30px orange;object-fit:cover;animation:flyR linear forwards;z-index:15;pointer-events:auto}
-  .bvk-special.rev{animation-name:flyL}
+  .bvk-special{width:65px;height:65px;border-radius:50%;border:3px solid #FFD700;box-shadow:0 0 20px #FFD700, 0 0 35px orange;object-fit:cover;z-index:99;pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);animation:popBVK .3s ease;cursor:pointer}
+  @keyframes popBVK{from{transform:translate(-50%,-50%) scale(0)} to{transform:translate(-50%,-50%) scale(1)}}
   .bomb{position:absolute;font-size:42px;cursor:pointer;z-index:12;animation:bombFall linear forwards}
   @keyframes bombFall{from{top:-50px} to{top:85%}}
   #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none;padding:0 10px;pointer-events:none}
@@ -54,9 +54,9 @@
 <script>
 let balance = parseInt(localStorage.getItem('bvk_bal')||'0');
 let level=1, hits=0, target=10, timeLeft=30, playing=false, timerInt=null, spawnInt=null;
-let perfectRun = true; // jadi false kalau kena bom / gagal
+let perfectRun = true;
 let bvkCaught = 0;
-const TELEGRAM_LINK = "https://t.me/bovikatoken"; // <-- GANTI DISINI kalau username beda
+const TELEGRAM_LINK = "https://t.me/bovikatoken";
 let levels = {
   1:{target:10, time:30, dur:7.0, bomb:0.10, name:"PEMANASAN", desc:"Bebek jalan pelan. Santai dulu!"},
   2:{target:12, time:30, dur:6.0, bomb:0.12, name:"MULAI NGEBUT", desc:"Bebek mulai cepet. Bebek EMAS ✨ muncul! +10 BVK"},
@@ -97,29 +97,23 @@ function startGame(){
 function spawnBVK(){
   if(!playing) return;
   let game=document.getElementById('game');
-  // Bikin 1, kadang 2 sekaligus biar sering hadir
-  let count = Math.random()<0.35 ? 2 : 1;
-  for(let i=0;i<count;i++){
-    let img=document.createElement('img');
-    img.src='Logo.jpg';
-    img.className='bvk-special';
-    let fromLeft = Math.random()<0.5;
-    if(!fromLeft) img.classList.add('rev');
-    img.style.top = (42 + Math.random()*30)+'%';
-    img.style.animationDuration = (level>=5 ? 3.2 : 4.2)+'s';
-    img.style.animationDelay = (i*0.6)+'s';
-    game.appendChild(img);
-    img.onclick=()=>{
-      if(!playing) return;
-      balance+=25; hits++; bvkCaught++;
-      showMsg('🌈 BEBEK BVK! +25 BVK! 🎉');
-      updateUI(); img.remove();
-      if(hits>=target) gameOver(true);
-    };
-    setTimeout(()=>img.remove(), 5000);
-  }
-  // Muncul tiap 3.5 detik - SERING!
-  setTimeout(spawnBVK, 3500);
+  let img=document.createElement('img');
+  img.src='Logo.jpg';
+  img.className='bvk-special';
+  let randomLeft = 35 + Math.random()*30;
+  let randomTop = 45 + Math.random()*20;
+  img.style.left = randomLeft + '%';
+  img.style.top = randomTop + '%';
+  game.appendChild(img);
+  img.addEventListener('click', ()=>{
+    if(!playing) return;
+    balance+=25; hits++; bvkCaught++;
+    showMsg('🌈 BEBEK BVK! +25 BVK! 🎉');
+    updateUI(); img.remove();
+    if(hits>=target) gameOver(true);
+  });
+  setTimeout(()=>img.remove(), 2500);
+  setTimeout(spawnBVK, 4000);
 }
 function spawn(){
   if(!playing) return;
