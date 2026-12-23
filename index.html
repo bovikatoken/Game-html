@@ -65,9 +65,9 @@ let levels = {
   5:{target:18, time:30, dur:4.0, bomb:0.22, name:"MODE CHAOS", desc:"Bebek + Bom makin banyak!"},
   6:{target:20, time:25, dur:3.5, bomb:0.25, name:"HUJAN BOM", desc:"Bom dimana-mana! Jangan kena bom biar tetap SEMPURNA!"},
   7:{target:20, time:25, dur:3.0, bomb:0.28, name:"SUPER NGEBUT", desc:"Semua bebek ngebut!"},
-  8:{target:22, time:25, dur:2.6, bomb:0.30, name:"NERAKA BEBEK", desc:"BOSS muncul terus!"},
-  9:{target:25, time:20, dur:2.2, bomb:0.32, name:"SEMI FINAL", desc:"20 detik aja! Sedikit lagi!"},
-  10:{target:30, time:20, dur:1.8, bomb:0.35, name:"FINAL BOSS 👑🔥", desc:"LEVEL TERAKHIR! Tamat SEMPURNA = 100 BVK ASLI!"}
+  8:{target:22, time:25, dur:2.2, bomb:0.45, name:"NERAKA BEBEK 💣", desc:"BOM 45%! Bom jatuh 2x lebih cepet! Bebek makin ngebut!"},
+  9:{target:25, time:20, dur:1.8, bomb:0.55, name:"SEMI FINAL 🔥", desc:"BOM 55%! Bom jatuh super cepet! 20 detik aja!"},
+  10:{target:30, time:20, dur:1.4, bomb:0.65, name:"FINAL BOSS 👑🔥💣", desc:"HUJAN BOM 65%! Bebek + Logo SUPER NGEBUT! Tamat SEMPURNA = 100 BVK ASLI!"}
 };
 function updateUI(){
   document.getElementById('balTxt').innerText = balance+' BVK';
@@ -90,9 +90,10 @@ function startGame(){
   updateUI(); showMsg('LEVEL '+level+' - '+cfg.name);
   clearInterval(timerInt); clearInterval(spawnInt);
   timerInt=setInterval(()=>{ timeLeft--; updateUI(); if(timeLeft<=0) gameOver(false); },1000);
-  spawnInt=setInterval(spawn, 850);
+  let spawnSpeed = level>=8 ? 650 : 850;
+  spawnInt=setInterval(spawn, spawnSpeed);
   spawn(); spawn();
-  setTimeout(spawnBVK, 1500);
+  setTimeout(spawnBVK, 1200);
 }
 function spawnBVK(){
   if(!playing) return;
@@ -112,8 +113,12 @@ function spawnBVK(){
     updateUI(); img.remove();
     if(hits>=target) gameOver(true);
   });
-  setTimeout(()=>img.remove(), 2500);
-  setTimeout(spawnBVK, 4000);
+  // LEVEL 10: Logo cuma nongol 1.5 detik, harus super cepet!
+  let stayTime = level>=10 ? 1500 : level>=8 ? 2000 : 2500;
+  setTimeout(()=>img.remove(), stayTime);
+  // LEVEL 10: Muncul tiap 2 detik, LEVEL 8-9 tiap 3 detik
+  let nextBVK = level>=10 ? 2000 : level>=8 ? 3000 : 4000;
+  setTimeout(spawnBVK, nextBVK);
 }
 function spawn(){
   if(!playing) return;
@@ -121,9 +126,12 @@ function spawn(){
   let game=document.getElementById('game');
   if(Math.random() < cfg.bomb){
     let b=document.createElement('div'); b.className='bomb'; b.innerText='💣';
-    b.style.left=Math.random()*80+'vw'; b.style.animationDuration='3s';
+    b.style.left=Math.random()*80+'vw';
+    // KECEPATAN BOM LEVEL 8-10: Makin cepet jatuhnya!
+    let bombSpeed = level>=10 ? 1.2 : level>=9 ? 1.6 : level>=8 ? 2.0 : 3.0;
+    b.style.animationDuration=bombSpeed+'s';
     b.onclick=()=>{ if(!playing) return; balance=Math.max(0,balance-5); perfectRun=false; showMsg('💥 BOOM! -5 BVK • SEMPURNA GAGAL'); b.remove(); updateUI(); };
-    game.appendChild(b); setTimeout(()=>b.remove(), 3200); return;
+    game.appendChild(b); setTimeout(()=>b.remove(), (bombSpeed*1000)+200); return;
   }
   let d=document.createElement('div'); d.className='duck';
   let isGold = level>=2 && Math.random()<0.15;
@@ -134,7 +142,7 @@ function spawn(){
   let fromLeft = level>=4 ? Math.random()<0.5 : true;
   if(!fromLeft) d.classList.add('rev');
   d.style.top = (30 + Math.random()*45)+'%';
-  d.style.animationDuration = (cfg.dur + Math.random()*1.2)+'s';
+  d.style.animationDuration = (cfg.dur + Math.random()*1.0)+'s';
   game.appendChild(d);
   d.onclick=()=>{
     if(!playing) return;
@@ -178,19 +186,4 @@ function gameOver(win){
     document.getElementById('luTitle').innerText='🎉 LEVEL '+level+'!';
     document.getElementById('luDesc').innerHTML=cfg.name+'<br>'+cfg.desc+'<br><br>Saldo: '+balance+' BVK';
     document.getElementById('perfectBadge').style.display = perfectRun ? 'block' : 'none';
-    document.getElementById('perfectBadge').innerText = perfectRun ? '⭐ PERFECT RUN - MASIH SEMPURNA!' : '❌ SEMPURNA GAGAL - KENA BOM';
-    document.getElementById('luBtn').innerText='➡️ LANJUT LEVEL '+level;
-    document.getElementById('luBtn').onclick=nextLevel;
-    document.getElementById('levelUp').style.display='flex';
-  } else {
-    perfectRun=false; updateUI();
-    showMsg('⏰ WAKTU HABIS! SEMPURNA GAGAL');
-    document.getElementById('btnStart').style.display='block';
-    document.getElementById('btnStart').innerText='🔄 COBA LAGI LEVEL '+level;
-  }
-}
-function nextLevel(){ startGame(); }
-updateUI();
-</script>
-</body>
-</html>
+    document.getElementById('perfectBadge').innerText = perfectRun
