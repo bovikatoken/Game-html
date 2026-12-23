@@ -21,7 +21,7 @@
   @keyframes flyL{from{left:110vw} to{left:-80px}}
   .gold{filter:drop-shadow(0 0 12px gold)}
   .boss{font-size:92px !important;filter:drop-shadow(0 0 15px red)}
-  .bvk-special{width:65px;height:65px;border-radius:50%;border:3px solid #FFD700;box-shadow:0 0 20px #FFD700, 0 0 35px orange;object-fit:cover;z-index:99;pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);animation:popBVK .3s ease;cursor:pointer}
+  .bvk-special{width:70px;height:70px;border-radius:50%;background:#FFD700;border:3px solid #fff;box-shadow:0 0 20px #FFD700, 0 0 35px orange;color:#000;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:13px;line-height:1.1;z-index:99;pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);animation:popBVK .3s ease;cursor:pointer}
   @keyframes popBVK{from{transform:translate(-50%,-50%) scale(0)} to{transform:translate(-50%,-50%) scale(1)}}
   .bomb{position:absolute;font-size:42px;cursor:pointer;z-index:12;animation:bombFall linear forwards}
   @keyframes bombFall{from{top:-50px} to{top:85%}}
@@ -38,7 +38,7 @@
 <body>
 <div id="game">
   <div id="topbar"><div>🦆 LV <b id="lvTxt">1</b>/10</div><div>🎯 <b id="hitTxt">0</b>/<b id="targetTxt">10</b></div><div>💰 <span id="balTxt">0 BVK</span></div></div>
-  <div id="title">BVK DUCK SHOOTER<small>10 LEVEL • BEBEK BVK = +25 BVK • TAMAT SEMPURNA = 100 BVK ASLI!</small></div>
+  <div id="title">BVK DUCK SHOOTER<small>10 LEVEL • BVK = +25 BVK • TAMAT SEMPURNA = 100 BVK ASLI!</small></div>
   <div id="progress"><div id="bar"></div></div>
   <div id="timer">⏰ <span id="timeTxt">30</span> detik • ⭐ <span id="perfectTxt">SEMPURNA</span></div>
   <div id="centerMsg"></div>
@@ -67,7 +67,7 @@ let levels = {
   7:{target:20, time:25, dur:3.0, bomb:0.28, name:"SUPER NGEBUT", desc:"Semua bebek ngebut!"},
   8:{target:22, time:25, dur:2.2, bomb:0.45, name:"NERAKA BEBEK 💣", desc:"BOM 45%! Bom jatuh 2x lebih cepet! Bebek makin ngebut!"},
   9:{target:25, time:20, dur:1.8, bomb:0.55, name:"SEMI FINAL 🔥", desc:"BOM 55%! Bom jatuh super cepet! 20 detik aja!"},
-  10:{target:30, time:20, dur:1.4, bomb:0.65, name:"FINAL BOSS 👑🔥💣", desc:"HUJAN BOM 65%! Bebek + Logo SUPER NGEBUT! Tamat SEMPURNA = 100 BVK ASLI!"}
+  10:{target:30, time:20, dur:1.4, bomb:0.65, name:"FINAL BOSS 👑🔥💣", desc:"HUJAN BOM 65%! Bebek + BVK SUPER NGEBUT! Tamat SEMPURNA = 100 BVK ASLI!"}
 };
 function updateUI(){
   document.getElementById('balTxt').innerText = balance+' BVK';
@@ -87,6 +87,7 @@ function startGame(){
   document.getElementById('btnStart').style.display='none';
   document.getElementById('levelUp').style.display='none';
   document.getElementById('claimBtn').style.display='none';
+  document.querySelectorAll('.bvk-special').forEach(e=>e.remove());
   updateUI(); showMsg('LEVEL '+level+' - '+cfg.name);
   clearInterval(timerInt); clearInterval(spawnInt);
   timerInt=setInterval(()=>{ timeLeft--; updateUI(); if(timeLeft<=0) gameOver(false); },1000);
@@ -98,92 +99,23 @@ function startGame(){
 function spawnBVK(){
   if(!playing) return;
   let game=document.getElementById('game');
-  let img=document.createElement('img');
-  img.src='Logo.jpg';
-  img.className='bvk-special';
+  let div=document.createElement('div');
+  div.className='bvk-special';
+  div.innerHTML='🦆<br>BVK<br>+25';
   let randomLeft = 35 + Math.random()*30;
   let randomTop = 45 + Math.random()*20;
-  img.style.left = randomLeft + '%';
-  img.style.top = randomTop + '%';
-  game.appendChild(img);
-  img.addEventListener('click', ()=>{
+  div.style.left = randomLeft + '%';
+  div.style.top = randomTop + '%';
+  game.appendChild(div);
+  div.addEventListener('click', ()=>{
     if(!playing) return;
     balance+=25; hits++; bvkCaught++;
-    showMsg('🌈 BEBEK BVK! +25 BVK! 🎉');
-    updateUI(); img.remove();
+    showMsg('🌈 BVK! +25 BVK! 🎉');
+    updateUI(); div.remove();
     if(hits>=target) gameOver(true);
   });
-  // LEVEL 10: Logo cuma nongol 1.5 detik, harus super cepet!
   let stayTime = level>=10 ? 1500 : level>=8 ? 2000 : 2500;
-  setTimeout(()=>img.remove(), stayTime);
-  // LEVEL 10: Muncul tiap 2 detik, LEVEL 8-9 tiap 3 detik
+  setTimeout(()=>div.remove(), stayTime);
   let nextBVK = level>=10 ? 2000 : level>=8 ? 3000 : 4000;
   setTimeout(spawnBVK, nextBVK);
 }
-function spawn(){
-  if(!playing) return;
-  let cfg = levels[level];
-  let game=document.getElementById('game');
-  if(Math.random() < cfg.bomb){
-    let b=document.createElement('div'); b.className='bomb'; b.innerText='💣';
-    b.style.left=Math.random()*80+'vw';
-    // KECEPATAN BOM LEVEL 8-10: Makin cepet jatuhnya!
-    let bombSpeed = level>=10 ? 1.2 : level>=9 ? 1.6 : level>=8 ? 2.0 : 3.0;
-    b.style.animationDuration=bombSpeed+'s';
-    b.onclick=()=>{ if(!playing) return; balance=Math.max(0,balance-5); perfectRun=false; showMsg('💥 BOOM! -5 BVK • SEMPURNA GAGAL'); b.remove(); updateUI(); };
-    game.appendChild(b); setTimeout(()=>b.remove(), (bombSpeed*1000)+200); return;
-  }
-  let d=document.createElement('div'); d.className='duck';
-  let isGold = level>=2 && Math.random()<0.15;
-  let isBoss = level>=4 && Math.random()<0.15;
-  if(isGold){ d.innerText='🐤'; d.classList.add('gold'); }
-  else if(isBoss){ d.innerText='🦆'; d.classList.add('boss'); d.dataset.hp=3; }
-  else d.innerText='🦆';
-  let fromLeft = level>=4 ? Math.random()<0.5 : true;
-  if(!fromLeft) d.classList.add('rev');
-  d.style.top = (30 + Math.random()*45)+'%';
-  d.style.animationDuration = (cfg.dur + Math.random()*1.0)+'s';
-  game.appendChild(d);
-  d.onclick=()=>{
-    if(!playing) return;
-    if(isBoss){
-      let hp=parseInt(d.dataset.hp)-1; d.dataset.hp=hp;
-      if(hp>0){ showMsg('BOSS KENA! Sisa '+hp+'x'); d.style.transform='scale(1.2)'; return; }
-      balance+=50; hits++; showMsg('👑 BOSS TUMBANG! +50 BVK 🎉');
-    } else if(isGold){ balance+=10; showMsg('✨ BEBEK EMAS! +10 BVK'); }
-    else { balance+=2; hits++; showMsg('+2 BVK 🦆'); }
-    updateUI(); d.remove();
-    if(hits>=target) gameOver(true);
-  };
-  setTimeout(()=>d.remove(), 8000);
-}
-function claimReward(){
-  let code = 'BVK-PERFECT-' + Date.now().toString().slice(-6);
-  let msg = encodeURIComponent('Halo Dev BVK! 🏆 Saya TAMAT 10 LEVEL SEMPURNA di BVK Duck Shooter! ⭐\n\nSaldo Game: '+balance+' BVK\nBebek BVK Ditangkap: '+bvkCaught+'x\nKode Klaim: '+code+'\n\nMau klaim reward 100 BVK ASLI dong! Terima kasih!');
-  window.open(TELEGRAM_LINK + '?text=' + msg, '_blank');
-}
-function gameOver(win){
-  playing=false; clearInterval(timerInt); clearInterval(spawnInt);
-  document.querySelectorAll('.duck,.bomb,.bvk-special').forEach(e=>e.remove());
-  if(win){
-    if(level>=10){
-      balance+=500; updateUI();
-      document.getElementById('luTitle').innerText='🏆 KAMU TAMAT!';
-      if(perfectRun){
-        document.getElementById('luDesc').innerHTML='KAMU LEGENDA BVK! 👑⭐<br><b>PERFECT RUN!</b> Gak kena bom, gak pernah gagal!<br>Bonus Game +500 BVK!<br>Saldo: '+balance+' BVK<br><br>🎁 Kamu berhak klaim <b>100 BVK ASLI</b> dari Dev!';
-        document.getElementById('claimBtn').style.display='block';
-      } else {
-        document.getElementById('luDesc').innerHTML='Kamu tamat! Tapi bukan Perfect Run karena sempat kena bom / gagal.<br>Bonus +500 BVK!<br>Saldo: '+balance+' BVK<br><br>Ulangi dari Level 1 tanpa kena bom buat dapet 100 BVK ASLI!';
-        document.getElementById('claimBtn').style.display='none';
-      }
-      document.getElementById('perfectBadge').style.display = perfectRun ? 'block' : 'none';
-      document.getElementById('luBtn').innerText='🔄 MAIN LAGI DARI LEVEL 1';
-      document.getElementById('luBtn').onclick=()=>{level=1; startGame();};
-      document.getElementById('levelUp').style.display='flex'; return;
-    }
-    level++;
-    let cfg=levels[level];
-    document.getElementById('luTitle').innerText='🎉 LEVEL '+level+'!';
-    document.getElementById('luDesc').innerHTML=cfg.name+'<br>'+cfg.desc+'<br><br>Saldo: '+balance+' BVK';
-    document.getElementById('perfectBadge').style.display = perfectRun ? 'block' : 'none';
-    document.getElementById('perfectBadge').innerText = perfectRun
