@@ -78,3 +78,134 @@ let levels={
 19:{target:40,time:15,dur:0.9,bomb:0.74,name:"SEMI-FINAL 20",desc:"1 level lagi menuju legenda!"},
 20:{target:45,time:15,dur:0.8,bomb:0.75,name:"👑 LEGENDA BVK 👑",desc:"LEVEL TERAKHIR! HUJAN BOM 75%! Tamat SEMPURNA = 100.000 BVK TOKEN!"}
 };
+function updateUI(){
+document.getElementById('balTxt').innerText=balance+' BVK';
+document.getElementById('lvTxt').innerText=level;
+document.getElementById('hitTxt').innerText=hits;
+document.getElementById('targetTxt').innerText=target;
+document.getElementById('timeTxt').innerText=timeLeft;
+document.getElementById('perfectTxt').innerText=perfectRun?'SEMPURNA ⭐':'GAGAL ❌';
+document.getElementById('bar').style.width=(hits/target*100)+'%';
+localStorage.setItem('bvk_bal',balance);
+}
+function showMsg(t){let m=document.getElementById('centerMsg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',1100);}
+function startGame(){
+if(playing) return;
+if(level==1){perfectRun=true;bvkCaught=0;}
+let cfg=levels[level];target=cfg.target;hits=0;timeLeft=cfg.time;playing=true;
+document.getElementById('btnStart').style.display='none';
+document.getElementById('tapHint').style.display='none';
+document.getElementById('levelUp').style.display='none';
+document.getElementById('claimBtn').style.display='none';
+document.querySelectorAll('.bvk-special').forEach(e=>e.remove());
+clearTimeout(bvkTimer);clearTimeout(bvkRemoveTimer);
+let banner=document.getElementById('vikaBanner');
+if(level==5 || level==15){banner.style.display='block';banner.classList.add('walk');showMsg('💕 BO-VIKA (VINO & CHKA) 💕');}
+else{banner.style.display='none';banner.classList.remove('walk');}
+updateUI();showMsg('LEVEL '+level+' - '+cfg.name);
+clearInterval(timerInt);clearInterval(spawnInt);
+timerInt=setInterval(()=>{timeLeft--;updateUI();if(timeLeft<=0)gameOver(false);},1000);
+let sp=level>=11?550:level>=8?650:850;
+spawnInt=setInterval(spawn,sp);
+spawn();spawn();
+bvkTimer=setTimeout(spawnBVK,1200);
+}
+function spawnBVK(){
+if(!playing)return;
+if(document.querySelector('.bvk-special')){bvkTimer=setTimeout(spawnBVK,1000);return;}
+let game=document.getElementById('game');
+let div=document.createElement('div');
+div.className='bvk-special';
+div.innerHTML='<img src="Logo.jpg" onerror="this.style.display=\'none\'"><div class="lbl">BVK +25</div>';
+div.style.left=(35+Math.random()*30)+'%';
+div.style.top=(45+Math.random()*20)+'%';
+game.appendChild(div);
+let done=false;
+let tapBVK=(e)=>{e.stopPropagation();if(done||!playing)return;done=true;balance+=25;hits++;bvkCaught++;showMsg('LOGO BVK! +25 BVK!');updateUI();div.remove();if(hits>=target)gameOver(true);};
+div.addEventListener('pointerdown',tapBVK);
+let stay=level>=20?1200:level>=11?1500:level>=10?1500:level>=8?2000:2500;
+bvkRemoveTimer=setTimeout(()=>div.remove(),stay);
+let nxt=level>=20?1800:level>=11?2500:level>=10?2000:level>=8?3000:4000;
+bvkTimer=setTimeout(spawnBVK,nxt);
+}
+function spawn(){
+if(!playing)return;
+let cfg=levels[level];
+let game=document.getElementById('game');
+if(Math.random()<cfg.bomb){
+let b=document.createElement('div');b.className='bomb';b.innerText='💣';
+b.style.left=Math.random()*80+'vw';
+let bs=level>=20?0.9:level>=16?1.0:level>=11?1.2:level>=10?1.2:level>=9?1.6:level>=8?2:3;
+b.style.animationDuration=bs+'s';
+let done=false;
+let tapBomb=(e)=>{e.stopPropagation();if(done||!playing)return;done=true;balance=Math.max(0,balance-5);perfectRun=false;showMsg('BOOM! -5 BVK');b.remove();updateUI();};
+b.addEventListener('pointerdown',tapBomb);
+game.appendChild(b);setTimeout(()=>b.remove(),bs*1000+200);return;
+}
+let d=document.createElement('div');d.className='duck';
+let isGold=level>=2&&Math.random()<0.15;
+let isBoss=level>=4&&Math.random()<0.18;
+if(isGold){d.innerText='🐤';d.classList.add('gold');}
+else if(isBoss){d.innerText='🦆';d.classList.add('boss');d.dataset.hp=3;}
+else d.innerText='🦆';
+if(level>=4&&Math.random()<0.5)d.classList.add('rev');
+d.style.top=(30+Math.random()*45)+'%';
+d.style.animationDuration=(cfg.dur+Math.random()*0.8)+'s';
+game.appendChild(d);
+let done=false;
+let tapDuck=(e)=>{
+e.stopPropagation();
+if(done||!playing)return;done=true;
+if(isBoss){let hp=parseInt(d.dataset.hp)-1;d.dataset.hp=hp;if(hp>0){showMsg('BOSS KENA! Sisa '+hp+'x');done=false;return;}balance+=50;hits++;showMsg('BOSS TUMBANG! +50 BVK');}
+else if(isGold){balance+=10;showMsg('EMAS! +10 BVK');}
+else{balance+=2;hits++;showMsg('+2 BVK');}
+updateUI();d.remove();
+if(hits>=target)gameOver(true);
+};
+d.addEventListener('pointerdown',tapDuck);
+setTimeout(()=>d.remove(),8000);
+}
+function gameOver(win){
+playing=false;clearInterval(timerInt);clearInterval(spawnInt);clearTimeout(bvkTimer);clearTimeout(bvkRemoveTimer);
+document.getElementById('vikaBanner').style.display='none';
+document.getElementById('vikaBanner').classList.remove('walk');
+document.querySelectorAll('.duck,.bomb,.bvk-special').forEach(e=>e.remove());
+if(win){
+if(level>=20){
+balance+=5000;updateUI();
+document.getElementById('luTitle').innerText='🏆 KAMU TAMAT 20 LEVEL!';
+if(perfectRun){
+document.getElementById('luDesc').innerHTML='KAMU LEGENDA BVK SEJATI! 👑⭐<br><b>PERFECT RUN 20 LEVEL!</b><br>Gak kena bom, gak pernah gagal!<br>Bonus Game +5.000 BVK!<br>Saldo: '+balance+' BVK<br><br>🎁 Kamu berhak klaim <b>100.000 BVK TOKEN ASLI</b>!<br>Silahkan hubungi Telegram Admin!';
+document.getElementById('claimBtn').style.display='block';
+} else {
+document.getElementById('luDesc').innerHTML='Kamu tamat 20 Level! Tapi bukan Perfect Run.<br>Bonus +5.000 BVK!<br>Saldo: '+balance+' BVK<br><br>Ulangi dari Level 1 tanpa kena bom & tanpa gagal buat dapet 100.000 BVK!';
+document.getElementById('claimBtn').style.display='none';
+}
+document.getElementById('luBtn').innerText='🔄 MAIN LAGI DARI LEVEL 1';
+document.getElementById('levelUp').style.display='flex';return;
+}
+level++;let cfg=levels[level];
+document.getElementById('luTitle').innerText='🎉 LEVEL '+level+'!';
+document.getElementById('luDesc').innerHTML=cfg.name+'<br>'+cfg.desc+'<br><br>Saldo: '+balance+' BVK';
+document.getElementById('luBtn').innerText='➡️ LANJUT LEVEL '+level;
+document.getElementById('levelUp').style.display='flex';
+}else{
+perfectRun=false;updateUI();showMsg('⏰ WAKTU HABIS! SEMPURNA GAGAL');
+document.getElementById('btnStart').style.display='block';
+document.getElementById('tapHint').style.display='block';
+document.getElementById('btnStart').innerText='🔄 COBA LAGI LEVEL '+level;
+}
+}
+document.getElementById('btnStart').addEventListener('pointerdown',startGame);
+document.getElementById('game').addEventListener('pointerdown',()=>{if(!playing && document.getElementById('levelUp').style.display!=='flex') startGame();});
+document.getElementById('luBtn').addEventListener('pointerdown',()=>{if(level>=20) level=1; startGame();});
+document.getElementById('vikaBanner').addEventListener('pointerdown',(e)=>{e.stopPropagation();if(!playing)return;balance+=10;showMsg('💕 BO-VIKA! +10 BVK!');updateUI();});
+document.getElementById('claimBtn').addEventListener('pointerdown',()=>{
+let code='BVK-PERFECT20-'+Date.now().toString().slice(-6);
+let msg=encodeURIComponent('Halo Admin BVK! 🏆 Saya TAMAT 20 LEVEL SEMPURNA di BVK Duck Shooter! ⭐\n\nSaldo Game: '+balance+' BVK\nLogo BVK Ditangkap: '+bvkCaught+'x\nKode Klaim: '+code+'\n\nMau klaim reward 100.000 BVK TOKEN ASLI dong! Terima kasih!');
+window.open(TELEGRAM_LINK+'?text='+msg,'_blank');
+});
+updateUI();
+</script>
+</body>
+</html>
