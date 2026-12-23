@@ -21,9 +21,12 @@
   @keyframes flyL{from{left:110vw} to{left:-80px}}
   .gold{filter:drop-shadow(0 0 12px gold)}
   .boss{font-size:92px !important;filter:drop-shadow(0 0 15px red)}
+  /* BEBEK BVK SPESIAL - LOGO */
+  .bvk-special{width:78px;height:78px;border-radius:50%;border:3px solid #FFD700;box-shadow:0 0 18px #FFD700, 0 0 30px orange;object-fit:cover;animation:flyR linear forwards}
+  .bvk-special.rev{animation-name:flyL}
   .bomb{position:absolute;font-size:42px;cursor:pointer;z-index:4;animation:bombFall linear forwards}
   @keyframes bombFall{from{top:-50px} to{top:85%}}
-  #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:32px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none}
+  #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none;padding:0 10px}
   #btnStart{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#FFD700;color:#000;border:none;padding:15px 32px;border-radius:30px;font-size:18px;font-weight:900;z-index:20;box-shadow:0 5px 0 #b8860b}
   #levelUp{position:absolute;inset:0;background:rgba(0,0,0,.78);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
   #levelUp h1{font-size:42px;color:#FFD700}
@@ -34,7 +37,7 @@
 <body>
 <div id="game">
   <div id="topbar"><div>🦆 LV <b id="lvTxt">1</b></div><div>🎯 <b id="hitTxt">0</b>/<b id="targetTxt">10</b></div><div>💰 <span id="balTxt">154 BVK</span></div></div>
-  <div id="title">BVK DUCK SHOOTER<small>LEVEL MODE • TEMBAK BEBEK, HINDARI BOM!</small></div>
+  <div id="title">BVK DUCK SHOOTER<small>LEVEL MODE • TEMBAK BEBEK BVK = +25 BVK!</small></div>
   <div id="progress"><div id="bar"></div></div>
   <div id="timer">⏰ <span id="timeTxt">30</span> detik</div>
   <div id="centerMsg"></div>
@@ -60,16 +63,40 @@ function updateUI(){
   document.getElementById('bar').style.width = (hits/target*100)+'%';
   localStorage.setItem('bvk_bal', balance);
 }
-function showMsg(t){let m=document.getElementById('centerMsg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',1000);}
+function showMsg(t){let m=document.getElementById('centerMsg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',1100);}
 function startGame(){
   let cfg = levels[level]; target=cfg.target; hits=0; timeLeft=cfg.time; playing=true;
   document.getElementById('btnStart').style.display='none';
   document.getElementById('levelUp').style.display='none';
-  updateUI(); showMsg('LEVEL '+level+' - '+cfg.name);
+  updateUI(); showMsg('LEVEL '+level+' - '+cfg.name+'\nCari Bebek BVK 🌈 +25!');
   clearInterval(timerInt); clearInterval(spawnInt);
   timerInt=setInterval(()=>{ timeLeft--; updateUI(); if(timeLeft<=0) gameOver(false); },1000);
   spawnInt=setInterval(spawn, 900);
   spawn(); spawn();
+  // Bebek BVK Spesial muncul tiap 8 detik di SEMUA level
+  setTimeout(spawnBVK, 4000);
+}
+function spawnBVK(){
+  if(!playing) return;
+  let game=document.getElementById('game');
+  let img=document.createElement('img');
+  img.src='Logo.jpg'; // harus satu folder sama index.html
+  img.className='bvk-special';
+  let fromLeft = Math.random()<0.5;
+  if(!fromLeft) img.classList.add('rev');
+  img.style.top = (28 + Math.random()*40)+'%';
+  img.style.animationDuration='4s';
+  game.appendChild(img);
+  img.onclick=()=>{
+    if(!playing) return;
+    balance+=25; hits++;
+    showMsg('🌈 BEBEK BVK KENA! +25 BVK! 🎉');
+    updateUI(); img.remove();
+    if(hits>=target) gameOver(true);
+  };
+  setTimeout(()=>img.remove(), 4200);
+  // jadwalkan lagi selama masih main
+  setTimeout(spawnBVK, 8000);
 }
 function spawn(){
   if(!playing) return;
@@ -107,7 +134,7 @@ function spawn(){
 }
 function gameOver(win){
   playing=false; clearInterval(timerInt); clearInterval(spawnInt);
-  document.querySelectorAll('.duck,.bomb').forEach(e=>e.remove());
+  document.querySelectorAll('.duck,.bomb,.bvk-special').forEach(e=>e.remove());
   if(win){
     if(level>=4){
       balance+=100; updateUI();
