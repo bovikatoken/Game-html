@@ -10,20 +10,22 @@
   #game{position:relative;width:100vw;height:100dvh;background:linear-gradient(#87CEEB 0%, #b8e986 70%, #4caf50 100%);overflow:hidden}
   #topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;padding:10px;background:rgba(0,0,0,.55);font-weight:900;font-size:14px}
   #topbar span{background:#FFD700;color:#000;padding:5px 10px;border-radius:20px}
-  #title{position:absolute;top:48px;left:0;right:0;text-align:center;z-index:5;font-size:26px;font-weight:900;text-shadow:2px 2px 0 #000;letter-spacing:1px}
+  #title{position:absolute;top:48px;left:0;right:0;text-align:center;z-index:5;font-size:26px;font-weight:900;text-shadow:2px 2px 0 #000}
   #title small{display:block;font-size:13px;color:#FFD700;margin-top:2px}
   #progress{position:absolute;top:112px;left:15px;right:15px;height:14px;background:rgba(0,0,0,.4);border-radius:20px;overflow:hidden;z-index:5}
   #bar{height:100%;width:0%;background:linear-gradient(90deg,#FFD700,#ff9800);transition:.3s}
   #timer{position:absolute;top:135px;left:0;right:0;text-align:center;font-weight:900;font-size:18px;text-shadow:1px 1px 0 #000;z-index:5}
-  .duck{position:absolute;font-size:52px;cursor:pointer;z-index:4;transition:transform .1s;line-height:1}
-  .duck:active{transform:scale(.8)}
+  .duck{position:absolute;font-size:52px;cursor:pointer;z-index:4;line-height:1;animation:flyR linear forwards}
+  .duck.rev{animation-name:flyL}
+  @keyframes flyR{from{left:-80px} to{left:110vw}}
+  @keyframes flyL{from{left:110vw} to{left:-80px}}
   .gold{filter:drop-shadow(0 0 12px gold)}
   .boss{font-size:92px !important;filter:drop-shadow(0 0 15px red)}
-  .bomb{position:absolute;font-size:42px;cursor:pointer;z-index:4}
-  #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none}
+  .bomb{position:absolute;font-size:42px;cursor:pointer;z-index:4;animation:bombFall linear forwards}
+  @keyframes bombFall{from{top:-50px} to{top:85%}}
+  #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:32px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none}
   #btnStart{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#FFD700;color:#000;border:none;padding:15px 32px;border-radius:30px;font-size:18px;font-weight:900;z-index:20;box-shadow:0 5px 0 #b8860b}
-  #btnStart:active{transform:translateX(-50%) translateY(3px);box-shadow:none}
-  #levelUp{position:absolute;inset:0;background:rgba(0,0,0,.75);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+  #levelUp{position:absolute;inset:0;background:rgba(0,0,0,.78);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
   #levelUp h1{font-size:42px;color:#FFD700}
   #levelUp p{margin:12px 0;font-size:16px;line-height:1.5}
   #levelUp button{background:#FFD700;border:none;padding:14px 28px;border-radius:25px;font-weight:900;font-size:17px;margin-top:10px}
@@ -31,27 +33,23 @@
 </head>
 <body>
 <div id="game">
-  <div id="topbar"><div>🦆 LV <b id="lvTxt">1</b></div><div>🎯 <b id="hitTxt">0</b>/<b id="targetTxt">10</b></div><div>💰 <span id="balTxt">0 BVK</span></div></div>
+  <div id="topbar"><div>🦆 LV <b id="lvTxt">1</b></div><div>🎯 <b id="hitTxt">0</b>/<b id="targetTxt">10</b></div><div>💰 <span id="balTxt">154 BVK</span></div></div>
   <div id="title">BVK DUCK SHOOTER<small>LEVEL MODE • TEMBAK BEBEK, HINDARI BOM!</small></div>
   <div id="progress"><div id="bar"></div></div>
   <div id="timer">⏰ <span id="timeTxt">30</span> detik</div>
   <div id="centerMsg"></div>
   <button id="btnStart" onclick="startGame()">▶ MULAI MAIN</button>
-  <div id="levelUp">
-    <h1 id="luTitle">LEVEL 2!</h1>
-    <p id="luDesc"></p>
-    <button onclick="nextLevel()">➡️ LANJUT LEVEL BERIKUTNYA</button>
-  </div>
+  <div id="levelUp"><h1 id="luTitle">LEVEL 2!</h1><p id="luDesc"></p><button id="luBtn" onclick="nextLevel()">➡️ LANJUT LEVEL BERIKUTNYA</button></div>
 </div>
-
 <script>
 let balance = parseInt(localStorage.getItem('bvk_bal')||'154');
-let level=1, hits=0, target=10, timeLeft=30, playing=false, timerInt=null, spawnInt=null, bossHP=0;
+if(balance < 154) balance = 154;
+let level=1, hits=0, target=10, timeLeft=30, playing=false, timerInt=null, spawnInt=null;
 let levels = {
-  1:{target:10, time:30, speed:2800, bombChance:0.12, name:"PEMANASAN", desc:"Bebek jalan pelan. Kena 10 bebek buat naik level!"},
-  2:{target:15, time:30, speed:2000, bombChance:0.18, name:"MULAI NGEBUT!", desc:"Bebek 2x lebih cepet! Ada Bebek EMAS ✨ = +10 BVK!"},
-  3:{target:20, time:30, speed:1500, bombChance:0.25, name:"MODE CHAOS!", desc:"Bebek dari kiri-kanan! Ada BOSS 👑 harus ditembak 3x = +50 BVK!"},
-  4:{target:25, time:20, speed:1100, bombChance:0.30, name:"BOSS FINAL!", desc:"Cuma 20 detik! Semua ngebut! Selesaikan buat jadi LEGENDA BVK!"}
+  1:{target:10, time:30, dur:7, bombChance:0.12, name:"PEMANASAN", desc:"Bebek jalan pelan. Kena 10 bebek buat naik level!"},
+  2:{target:15, time:30, dur:5, bombChance:0.18, name:"MULAI NGEBUT!", desc:"Bebek lebih cepet! Ada Bebek EMAS ✨ = +10 BVK!"},
+  3:{target:20, time:30, dur:3.8, bombChance:0.25, name:"MODE CHAOS!", desc:"Bebek dari kiri-kanan! Ada BOSS 👑 3x tembak = +50 BVK!"},
+  4:{target:25, time:20, dur:2.8, bombChance:0.30, name:"BOSS FINAL!", desc:"Cuma 20 detik! Semua ngebut! Tamat = bonus +100 BVK!"}
 };
 function updateUI(){
   document.getElementById('balTxt').innerText = balance+' BVK';
@@ -62,69 +60,78 @@ function updateUI(){
   document.getElementById('bar').style.width = (hits/target*100)+'%';
   localStorage.setItem('bvk_bal', balance);
 }
-function showMsg(t){let m=document.getElementById('centerMsg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',1200);}
+function showMsg(t){let m=document.getElementById('centerMsg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',1000);}
 function startGame(){
   let cfg = levels[level]; target=cfg.target; hits=0; timeLeft=cfg.time; playing=true;
   document.getElementById('btnStart').style.display='none';
   document.getElementById('levelUp').style.display='none';
   updateUI(); showMsg('LEVEL '+level+' - '+cfg.name);
   clearInterval(timerInt); clearInterval(spawnInt);
-  timerInt=setInterval(()=>{
-    timeLeft--; updateUI();
-    if(timeLeft<=0) gameOver(false);
-  },1000);
-  spawnInt=setInterval(spawn, cfg.speed * 0.55);
-  spawn();
+  timerInt=setInterval(()=>{ timeLeft--; updateUI(); if(timeLeft<=0) gameOver(false); },1000);
+  spawnInt=setInterval(spawn, 900);
+  spawn(); spawn();
 }
 function spawn(){
   if(!playing) return;
   let cfg = levels[level];
   let game=document.getElementById('game');
-  // Bom ?
   if(Math.random() < cfg.bombChance){
     let b=document.createElement('div'); b.className='bomb'; b.innerText='💣';
-    b.style.left=Math.random()*80+'vw'; b.style.top='30%';
+    b.style.left=Math.random()*80+'vw'; b.style.animationDuration='3s';
     b.onclick=()=>{ if(!playing) return; balance=Math.max(0,balance-5); showMsg('💥 BOOM! -5 BVK'); b.remove(); updateUI(); };
-    game.appendChild(b); setTimeout(()=>b.remove(), 2200); return;
+    game.appendChild(b); setTimeout(()=>b.remove(), 3200); return;
   }
   let d=document.createElement('div'); d.className='duck';
   let isGold = level>=2 && Math.random()<0.15;
   let isBoss = level>=3 && Math.random()<0.12;
   if(isGold){ d.innerText='🐤'; d.classList.add('gold'); }
-  else if(isBoss){ d.innerText='🦆'; d.classList.add('boss'); bossHP=3; d.dataset.hp=3; }
+  else if(isBoss){ d.innerText='🦆'; d.classList.add('boss'); d.dataset.hp=3; }
   else d.innerText='🦆';
   let fromLeft = level>=3 ? Math.random()<0.5 : true;
-  d.style.left = fromLeft ? '-70px' : '100vw';
+  if(!fromLeft) d.classList.add('rev');
   d.style.top = (28 + Math.random()*45)+'%';
+  d.style.animationDuration = (cfg.dur + Math.random()*1.5)+'s';
   game.appendChild(d);
-  let pos = fromLeft ? -70 : window.innerWidth+70;
-  let speed = (level>=4? 6.5 : level==3? 5 : level==2? 3.8 : 2.2) + Math.random()*1.5;
-  let dir = fromLeft?1:-1;
-  let move=setInterval(()=>{
-    if(!playing){ clearInterval(move); d.remove(); return; }
-    pos += speed*dir;
-    d.style.left=pos+'px';
-    if(pos<-90 || pos>window.innerWidth+90){ clearInterval(move); d.remove(); }
-  },16);
   d.onclick=()=>{
     if(!playing) return;
     if(isBoss){
       let hp=parseInt(d.dataset.hp)-1; d.dataset.hp=hp;
-      d.style.transform='scale(1.15) rotate(10deg)';
-      if(hp>0){ showMsg('BOSS KENA! Sisa '+hp+'x'); return; }
+      if(hp>0){ showMsg('BOSS KENA! Sisa '+hp+'x'); d.style.transform='scale(1.2)'; return; }
       balance+=50; showMsg('👑 BOSS TUMBANG! +50 BVK 🎉');
     } else if(isGold){ balance+=10; showMsg('✨ BEBEK EMAS! +10 BVK'); }
     else { balance+=2; hits++; showMsg('+2 BVK 🦆'); }
-    updateUI(); clearInterval(move); d.remove();
+    updateUI(); d.remove();
     if(hits>=target) gameOver(true);
   };
-  setTimeout(()=>{ clearInterval(move); d.remove(); }, 5000);
+  setTimeout(()=>d.remove(), 8000);
 }
 function gameOver(win){
   playing=false; clearInterval(timerInt); clearInterval(spawnInt);
   document.querySelectorAll('.duck,.bomb').forEach(e=>e.remove());
   if(win){
     if(level>=4){
-      showMsg('🏆 KAMU LEGENDA BVK!'); balance+=100; updateUI();
+      balance+=100; updateUI();
       document.getElementById('luTitle').innerText='🏆 TAMAT! KAMU MENANG!';
-      document.getElementById('luDesc').innerText='Kamu sel
+      document.getElementById('luDesc').innerHTML='Semua level selesai! Bonus +100 BVK!<br>Saldo akhir: '+balance+' BVK';
+      document.getElementById('luBtn').innerText='🔄 MAIN LAGI DARI LEVEL 1';
+      document.getElementById('luBtn').onclick=()=>{level=1; startGame();};
+      document.getElementById('levelUp').style.display='flex'; return;
+    }
+    level++;
+    let cfg=levels[level];
+    document.getElementById('luTitle').innerText='🎉 LEVEL '+level+'!';
+    document.getElementById('luDesc').innerHTML=cfg.name+'<br>'+cfg.desc+'<br><br>Saldo: '+balance+' BVK';
+    document.getElementById('luBtn').innerText='➡️ LANJUT LEVEL BERIKUTNYA';
+    document.getElementById('luBtn').onclick=nextLevel;
+    document.getElementById('levelUp').style.display='flex';
+  } else {
+    showMsg('⏰ WAKTU HABIS!');
+    document.getElementById('btnStart').style.display='block';
+    document.getElementById('btnStart').innerText='🔄 COBA LAGI LEVEL '+level;
+  }
+}
+function nextLevel(){ startGame(); }
+updateUI();
+</script>
+</body>
+</html>
