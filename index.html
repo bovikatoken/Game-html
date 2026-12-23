@@ -25,7 +25,7 @@ body{background:#0a1a0a;font-family:Arial,sans-serif;overflow:hidden;color:white
 .bvk-special img{width:100%;height:100%;object-fit:cover;display:block}
 .bvk-special .lbl{position:absolute;bottom:-1px;left:0;right:0;background:rgba(0,0,0,.75);color:#FFD700;font-size:10px;font-weight:900;text-align:center;padding:2px 0}
 .bomb{position:absolute;font-size:52px;z-index:12;animation:bombFall linear forwards;padding:12px;margin:-12px}
-@keyframes bombFall{from{top:-50px}to{top:85%}}
+@keyframes bombFall{from{top:150px}to{top:85%}}
 #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none;pointer-events:none}
 #btnStart{position:absolute;top:62%;left:50%;transform:translate(-50%,-50%);background:#FFD700;color:#000;border:none;padding:20px 38px;border-radius:30px;font-size:22px;font-weight:900;z-index:20;box-shadow:0 6px 0 #b8860b}
 #tapHint{position:absolute;top:72%;left:0;right:0;text-align:center;font-size:14px;font-weight:900;text-shadow:1px 1px 0 #000;z-index:19;pointer-events:none}
@@ -49,7 +49,7 @@ body{background:#0a1a0a;font-family:Arial,sans-serif;overflow:hidden;color:white
 </div>
 <script>
 let balance=parseInt(localStorage.getItem('bvk_bal')||'0');
-let level=1,hits=0,target=10,timeLeft=30,playing=false,timerInt=null,spawnInt=null;
+let level=1,hits=0,target=10,timeLeft=30,playing=false,timerInt=null,spawnInt=null,bvkTimer=null,bvkRemoveTimer=null;
 let perfectRun=true,bvkCaught=0;
 let TELEGRAM_LINK="https://t.me/bovikatoken";
 let levels={
@@ -84,20 +84,22 @@ document.getElementById('tapHint').style.display='none';
 document.getElementById('levelUp').style.display='none';
 document.getElementById('claimBtn').style.display='none';
 document.querySelectorAll('.bvk-special').forEach(e=>e.remove());
+clearTimeout(bvkTimer);clearTimeout(bvkRemoveTimer);
 updateUI();showMsg('LEVEL '+level+' - '+cfg.name);
 clearInterval(timerInt);clearInterval(spawnInt);
 timerInt=setInterval(()=>{timeLeft--;updateUI();if(timeLeft<=0)gameOver(false);},1000);
 let sp=level>=8?650:850;
 spawnInt=setInterval(spawn,sp);
 spawn();spawn();
-setTimeout(spawnBVK,1200);
+bvkTimer=setTimeout(spawnBVK,1200);
 }
 function spawnBVK(){
 if(!playing)return;
+// CEGAH NUMPUK: kalau udah ada logo, jangan bikin lagi
+if(document.querySelector('.bvk-special')){bvkTimer=setTimeout(spawnBVK,1000);return;}
 let game=document.getElementById('game');
 let div=document.createElement('div');
 div.className='bvk-special';
-// LOGO ASLI DI SINI, di-crop bulet, gak akan molor lagi
 div.innerHTML='<img src="Logo.jpg" onerror="this.style.display=\'none\'"><div class="lbl">BVK +25</div>';
 div.style.left=(35+Math.random()*30)+'%';
 div.style.top=(45+Math.random()*20)+'%';
@@ -106,9 +108,9 @@ let done=false;
 let tapBVK=(e)=>{e.stopPropagation();if(done||!playing)return;done=true;balance+=25;hits++;bvkCaught++;showMsg('LOGO BVK! +25 BVK!');updateUI();div.remove();if(hits>=target)gameOver(true);};
 div.addEventListener('pointerdown',tapBVK);
 let stay=level>=10?1500:level>=8?2000:2500;
-setTimeout(()=>div.remove(),stay);
+bvkRemoveTimer=setTimeout(()=>div.remove(),stay);
 let nxt=level>=10?2000:level>=8?3000:4000;
-setTimeout(spawnBVK,nxt);
+bvkTimer=setTimeout(spawnBVK,nxt);
 }
 function spawn(){
 if(!playing)return;
@@ -148,7 +150,7 @@ d.addEventListener('pointerdown',tapDuck);
 setTimeout(()=>d.remove(),8000);
 }
 function gameOver(win){
-playing=false;clearInterval(timerInt);clearInterval(spawnInt);
+playing=false;clearInterval(timerInt);clearInterval(spawnInt);clearTimeout(bvkTimer);clearTimeout(bvkRemoveTimer);
 document.querySelectorAll('.duck,.bomb,.bvk-special').forEach(e=>e.remove());
 if(win){
 if(level>=10){
