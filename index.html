@@ -25,11 +25,12 @@ body{background:#0a1a0a;font-family:Arial,sans-serif;overflow:hidden;color:white
 .bomb{position:absolute;font-size:42px;z-index:12;animation:bombFall linear forwards}
 @keyframes bombFall{from{top:-50px}to{top:85%}}
 #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none;pointer-events:none}
-#btnStart{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#FFD700;color:#000;border:none;padding:15px 32px;border-radius:30px;font-size:18px;font-weight:900;z-index:20}
+#btnStart{position:absolute;top:62%;left:50%;transform:translate(-50%,-50%);background:#FFD700;color:#000;border:none;padding:20px 38px;border-radius:30px;font-size:22px;font-weight:900;z-index:20;box-shadow:0 6px 0 #b8860b}
+#tapHint{position:absolute;top:72%;left:0;right:0;text-align:center;font-size:14px;font-weight:900;text-shadow:1px 1px 0 #000;z-index:19;pointer-events:none}
 #levelUp{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 #levelUp h1{font-size:38px;color:#FFD700}
 #levelUp p{margin:12px 0;font-size:16px;line-height:1.5}
-#levelUp button{background:#FFD700;border:none;padding:14px 28px;border-radius:25px;font-weight:900;font-size:17px;margin-top:10px}
+#levelUp button{background:#FFD700;border:none;padding:16px 30px;border-radius:25px;font-weight:900;font-size:18px;margin-top:12px}
 #claimBtn{background:#0088cc !important;color:white !important;display:none}
 </style>
 </head>
@@ -41,6 +42,7 @@ body{background:#0a1a0a;font-family:Arial,sans-serif;overflow:hidden;color:white
 <div id="timer">⏰ <span id="timeTxt">30</span> detik • ⭐ <span id="perfectTxt">SEMPURNA</span></div>
 <div id="centerMsg"></div>
 <button id="btnStart">▶ MULAI MAIN</button>
+<div id="tapHint">atau TAP LAYAR DIMANA AJA buat mulai</div>
 <div id="levelUp"><h1 id="luTitle">LEVEL 2!</h1><p id="luDesc"></p><button id="luBtn">➡️ LANJUT</button><button id="claimBtn">📩 KLAIM 100 BVK ASLI DI TELEGRAM</button></div>
 </div>
 <script>
@@ -72,9 +74,11 @@ localStorage.setItem('bvk_bal',balance);
 }
 function showMsg(t){let m=document.getElementById('centerMsg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',1100);}
 function startGame(){
+if(playing) return;
 if(level==1){perfectRun=true;bvkCaught=0;}
 let cfg=levels[level];target=cfg.target;hits=0;timeLeft=cfg.time;playing=true;
 document.getElementById('btnStart').style.display='none';
+document.getElementById('tapHint').style.display='none';
 document.getElementById('levelUp').style.display='none';
 document.getElementById('claimBtn').style.display='none';
 document.querySelectorAll('.bvk-special').forEach(e=>e.remove());
@@ -95,83 +99,4 @@ div.innerHTML='🦆<br>BVK<br>+25';
 div.style.left=(35+Math.random()*30)+'%';
 div.style.top=(45+Math.random()*20)+'%';
 game.appendChild(div);
-div.addEventListener('click',()=>{
-if(!playing)return;
-balance+=25;hits++;bvkCaught++;
-showMsg('BVK! +25 BVK!');
-updateUI();div.remove();
-if(hits>=target)gameOver(true);
-});
-let stay=level>=10?1500:level>=8?2000:2500;
-setTimeout(()=>div.remove(),stay);
-let nxt=level>=10?2000:level>=8?3000:4000;
-setTimeout(spawnBVK,nxt);
-}
-function spawn(){
-if(!playing)return;
-let cfg=levels[level];
-let game=document.getElementById('game');
-if(Math.random()<cfg.bomb){
-let b=document.createElement('div');b.className='bomb';b.innerText='💣';
-b.style.left=Math.random()*80+'vw';
-let bs=level>=10?1.2:level>=9?1.6:level>=8?2:3;
-b.style.animationDuration=bs+'s';
-b.addEventListener('click',()=>{if(!playing)return;balance=Math.max(0,balance-5);perfectRun=false;showMsg('BOOM! -5 BVK');b.remove();updateUI();});
-game.appendChild(b);setTimeout(()=>b.remove(),bs*1000+200);return;
-}
-let d=document.createElement('div');d.className='duck';
-let isGold=level>=2&&Math.random()<0.15;
-let isBoss=level>=4&&Math.random()<0.15;
-if(isGold){d.innerText='🐤';d.classList.add('gold');}
-else if(isBoss){d.innerText='🦆';d.classList.add('boss');d.dataset.hp=3;}
-else d.innerText='🦆';
-if(level>=4&&Math.random()<0.5)d.classList.add('rev');
-d.style.top=(30+Math.random()*45)+'%';
-d.style.animationDuration=(cfg.dur+Math.random())+'s';
-game.appendChild(d);
-d.addEventListener('click',()=>{
-if(!playing)return;
-if(isBoss){let hp=parseInt(d.dataset.hp)-1;d.dataset.hp=hp;if(hp>0){showMsg('BOSS KENA! Sisa '+hp+'x');return;}balance+=50;hits++;showMsg('BOSS TUMBANG! +50 BVK');}
-else if(isGold){balance+=10;showMsg('EMAS! +10 BVK');}
-else{balance+=2;hits++;showMsg('+2 BVK');}
-updateUI();d.remove();
-if(hits>=target)gameOver(true);
-});
-setTimeout(()=>d.remove(),8000);
-}
-function gameOver(win){
-playing=false;clearInterval(timerInt);clearInterval(spawnInt);
-document.querySelectorAll('.duck,.bomb,.bvk-special').forEach(e=>e.remove());
-if(win){
-if(level>=10){
-balance+=500;updateUI();
-document.getElementById('luTitle').innerText='KAMU TAMAT!';
-if(perfectRun){document.getElementById('luDesc').innerHTML='LEGENDA BVK! PERFECT RUN!<br>Bonus +500 BVK!<br>Saldo: '+balance+' BVK<br><br>Klaim 100 BVK ASLI!';document.getElementById('claimBtn').style.display='block';}
-else{document.getElementById('luDesc').innerHTML='Kamu tamat! Tapi bukan Perfect.<br>Bonus +500 BVK!<br>Saldo: '+balance+' BVK';document.getElementById('claimBtn').style.display='none';}
-document.getElementById('luBtn').innerText='MAIN LAGI DARI LEVEL 1';
-document.getElementById('luBtn').onclick=()=>{level=1;startGame();};
-document.getElementById('levelUp').style.display='flex';return;
-}
-level++;let cfg=levels[level];
-document.getElementById('luTitle').innerText='LEVEL '+level+'!';
-document.getElementById('luDesc').innerHTML=cfg.name+'<br>'+cfg.desc+'<br>Saldo: '+balance+' BVK';
-document.getElementById('luBtn').innerText='LANJUT LEVEL '+level;
-document.getElementById('luBtn').onclick=startGame;
-document.getElementById('levelUp').style.display='flex';
-}else{
-perfectRun=false;updateUI();showMsg('WAKTU HABIS!');
-document.getElementById('btnStart').style.display='block';
-document.getElementById('btnStart').innerText='COBA LAGI LEVEL '+level;
-}
-}
-document.getElementById('btnStart').addEventListener('click',startGame);
-document.getElementById('luBtn').addEventListener('click',()=>{if(level>=10){level=1;}startGame();});
-document.getElementById('claimBtn').addEventListener('click',()=>{
-let code='BVK-PERFECT-'+Date.now().toString().slice(-6);
-let msg=encodeURIComponent('Halo Dev BVK! Saya TAMAT 10 LEVEL SEMPURNA!\nSaldo: '+balance+' BVK\nBVK Ditangkap: '+bvkCaught+'x\nKode: '+code+'\nMau klaim 100 BVK ASLI dong!');
-window.open(TELEGRAM_LINK+'?text='+msg,'_blank');
-});
-updateUI();
-</script>
-</body>
-</html>
+let tapBVK=()=>{if(!playing)return;balance+=25;hits++;b
