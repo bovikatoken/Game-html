@@ -3,119 +3,175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BVK DUCK SHOOTER - 10 LEVEL</title>
+<title>BVK DUCK SHOOTER</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{background:#0a1a0a;font-family:Arial,sans-serif;overflow:hidden;color:white;user-select:none}
-  #game{position:relative;width:100vw;height:100dvh;background:linear-gradient(#87CEEB 0%, #b8e986 70%, #4caf50 100%);overflow:hidden}
-  #topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;padding:10px;background:rgba(0,0,0,.55);font-weight:900;font-size:14px;pointer-events:none}
-  #topbar span{background:#FFD700;color:#000;padding:5px 10px;border-radius:20px}
-  #title{position:absolute;top:48px;left:0;right:0;text-align:center;z-index:5;font-size:26px;font-weight:900;text-shadow:2px 2px 0 #000;pointer-events:none}
-  #title small{display:block;font-size:13px;color:#FFD700;margin-top:2px}
-  #progress{position:absolute;top:112px;left:15px;right:15px;height:14px;background:rgba(0,0,0,.4);border-radius:20px;overflow:hidden;z-index:5;pointer-events:none}
-  #bar{height:100%;width:0%;background:linear-gradient(90deg,#FFD700,#ff9800);transition:.3s}
-  #timer{position:absolute;top:135px;left:0;right:0;text-align:center;font-weight:900;font-size:18px;text-shadow:1px 1px 0 #000;z-index:5;pointer-events:none}
-  .duck{position:absolute;font-size:52px;cursor:pointer;z-index:12;line-height:1;animation:flyR linear forwards}
-  .duck.rev{animation-name:flyL}
-  @keyframes flyR{from{left:-80px} to{left:110vw}}
-  @keyframes flyL{from{left:110vw} to{left:-80px}}
-  .gold{filter:drop-shadow(0 0 12px gold)}
-  .boss{font-size:92px !important;filter:drop-shadow(0 0 15px red)}
-  .bvk-special{width:70px;height:70px;border-radius:50%;background:#FFD700;border:3px solid #fff;box-shadow:0 0 20px #FFD700, 0 0 35px orange;color:#000;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:13px;line-height:1.1;z-index:99;pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);animation:popBVK .3s ease;cursor:pointer}
-  @keyframes popBVK{from{transform:translate(-50%,-50%) scale(0)} to{transform:translate(-50%,-50%) scale(1)}}
-  .bomb{position:absolute;font-size:42px;cursor:pointer;z-index:12;animation:bombFall linear forwards}
-  @keyframes bombFall{from{top:-50px} to{top:85%}}
-  #centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none;padding:0 10px;pointer-events:none}
-  #btnStart{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#FFD700;color:#000;border:none;padding:15px 32px;border-radius:30px;font-size:18px;font-weight:900;z-index:20;box-shadow:0 5px 0 #b8860b}
-  #levelUp{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-  #levelUp h1{font-size:38px;color:#FFD700}
-  #levelUp p{margin:12px 0;font-size:16px;line-height:1.5}
-  #levelUp button{background:#FFD700;border:none;padding:14px 28px;border-radius:25px;font-weight:900;font-size:17px;margin-top:10px;cursor:pointer}
-  #claimBtn{background:#0088cc !important;color:white !important;display:none}
-  #perfectBadge{display:none;background:#00e676;color:#000;padding:6px 14px;border-radius:20px;font-weight:900;font-size:13px;margin-top:8px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a1a0a;font-family:Arial,sans-serif;overflow:hidden;color:white;user-select:none}
+#game{position:relative;width:100vw;height:100dvh;background:linear-gradient(#87CEEB 0%, #b8e986 70%, #4caf50 100%);overflow:hidden}
+#topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;padding:10px;background:rgba(0,0,0,.55);font-weight:900;font-size:14px;pointer-events:none}
+#topbar span{background:#FFD700;color:#000;padding:5px 10px;border-radius:20px}
+#title{position:absolute;top:48px;left:0;right:0;text-align:center;z-index:5;font-size:26px;font-weight:900;text-shadow:2px 2px 0 #000;pointer-events:none}
+#title small{display:block;font-size:13px;color:#FFD700}
+#progress{position:absolute;top:112px;left:15px;right:15px;height:14px;background:rgba(0,0,0,.4);border-radius:20px;overflow:hidden;pointer-events:none}
+#bar{height:100%;width:0%;background:#FFD700;transition:.3s}
+#timer{position:absolute;top:135px;left:0;right:0;text-align:center;font-weight:900;font-size:18px;text-shadow:1px 1px 0 #000;pointer-events:none}
+.duck{position:absolute;font-size:52px;z-index:12;line-height:1;animation:flyR linear forwards}
+.duck.rev{animation-name:flyL}
+@keyframes flyR{from{left:-80px}to{left:110vw}}
+@keyframes flyL{from{left:110vw}to{left:-80px}}
+.gold{filter:drop-shadow(0 0 12px gold)}
+.boss{font-size:92px !important;filter:drop-shadow(0 0 15px red)}
+.bvk-special{width:70px;height:70px;border-radius:50%;background:#FFD700;border:3px solid #fff;box-shadow:0 0 20px #FFD700,0 0 35px orange;color:#000;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:13px;line-height:1.1;z-index:99;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.bomb{position:absolute;font-size:42px;z-index:12;animation:bombFall linear forwards}
+@keyframes bombFall{from{top:-50px}to{top:85%}}
+#centerMsg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;text-shadow:3px 3px 0 #000;z-index:20;display:none;pointer-events:none}
+#btnStart{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#FFD700;color:#000;border:none;padding:15px 32px;border-radius:30px;font-size:18px;font-weight:900;z-index:20}
+#levelUp{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#levelUp h1{font-size:38px;color:#FFD700}
+#levelUp p{margin:12px 0;font-size:16px;line-height:1.5}
+#levelUp button{background:#FFD700;border:none;padding:14px 28px;border-radius:25px;font-weight:900;font-size:17px;margin-top:10px}
+#claimBtn{background:#0088cc !important;color:white !important;display:none}
 </style>
 </head>
 <body>
 <div id="game">
-  <div id="topbar"><div>🦆 LV <b id="lvTxt">1</b>/10</div><div>🎯 <b id="hitTxt">0</b>/<b id="targetTxt">10</b></div><div>💰 <span id="balTxt">0 BVK</span></div></div>
-  <div id="title">BVK DUCK SHOOTER<small>10 LEVEL • BVK = +25 BVK • TAMAT SEMPURNA = 100 BVK ASLI!</small></div>
-  <div id="progress"><div id="bar"></div></div>
-  <div id="timer">⏰ <span id="timeTxt">30</span> detik • ⭐ <span id="perfectTxt">SEMPURNA</span></div>
-  <div id="centerMsg"></div>
-  <button id="btnStart" onclick="startGame()">▶ MULAI MAIN</button>
-  <div id="levelUp">
-    <h1 id="luTitle">LEVEL 2!</h1>
-    <div id="perfectBadge">⭐ PERFECT RUN - MASIH SEMPURNA!</div>
-    <p id="luDesc"></p>
-    <button id="luBtn" onclick="nextLevel()">➡️ LANJUT</button>
-    <button id="claimBtn" onclick="claimReward()">📩 KLAIM 100 BVK ASLI DI TELEGRAM</button>
-  </div>
+<div id="topbar"><div>🦆 LV <b id="lvTxt">1</b>/10</div><div>🎯 <b id="hitTxt">0</b>/<b id="targetTxt">10</b></div><div>💰 <span id="balTxt">0 BVK</span></div></div>
+<div id="title">BVK DUCK SHOOTER<small>10 LEVEL • BVK = +25 BVK • TAMAT SEMPURNA = 100 BVK ASLI!</small></div>
+<div id="progress"><div id="bar"></div></div>
+<div id="timer">⏰ <span id="timeTxt">30</span> detik • ⭐ <span id="perfectTxt">SEMPURNA</span></div>
+<div id="centerMsg"></div>
+<button id="btnStart">▶ MULAI MAIN</button>
+<div id="levelUp"><h1 id="luTitle">LEVEL 2!</h1><p id="luDesc"></p><button id="luBtn">➡️ LANJUT</button><button id="claimBtn">📩 KLAIM 100 BVK ASLI DI TELEGRAM</button></div>
 </div>
 <script>
-let balance = parseInt(localStorage.getItem('bvk_bal')||'0');
-let level=1, hits=0, target=10, timeLeft=30, playing=false, timerInt=null, spawnInt=null;
-let perfectRun = true;
-let bvkCaught = 0;
-const TELEGRAM_LINK = "https://t.me/bovikatoken";
-let levels = {
-  1:{target:10, time:30, dur:7.0, bomb:0.10, name:"PEMANASAN", desc:"Bebek jalan pelan. Santai dulu!"},
-  2:{target:12, time:30, dur:6.0, bomb:0.12, name:"MULAI NGEBUT", desc:"Bebek mulai cepet. Bebek EMAS ✨ muncul! +10 BVK"},
-  3:{target:15, time:30, dur:5.0, bomb:0.16, name:"BEBEK EMAS", desc:"Bebek EMAS makin banyak!"},
-  4:{target:15, time:30, dur:4.5, bomb:0.20, name:"BOSS DATANG!", desc:"BOSS 👑 muncul! Tembak 3x = +50 BVK!"},
-  5:{target:18, time:30, dur:4.0, bomb:0.22, name:"MODE CHAOS", desc:"Bebek + Bom makin banyak!"},
-  6:{target:20, time:25, dur:3.5, bomb:0.25, name:"HUJAN BOM", desc:"Bom dimana-mana! Jangan kena bom biar tetap SEMPURNA!"},
-  7:{target:20, time:25, dur:3.0, bomb:0.28, name:"SUPER NGEBUT", desc:"Semua bebek ngebut!"},
-  8:{target:22, time:25, dur:2.2, bomb:0.45, name:"NERAKA BEBEK 💣", desc:"BOM 45%! Bom jatuh 2x lebih cepet! Bebek makin ngebut!"},
-  9:{target:25, time:20, dur:1.8, bomb:0.55, name:"SEMI FINAL 🔥", desc:"BOM 55%! Bom jatuh super cepet! 20 detik aja!"},
-  10:{target:30, time:20, dur:1.4, bomb:0.65, name:"FINAL BOSS 👑🔥💣", desc:"HUJAN BOM 65%! Bebek + BVK SUPER NGEBUT! Tamat SEMPURNA = 100 BVK ASLI!"}
+let balance=parseInt(localStorage.getItem('bvk_bal')||'0');
+let level=1,hits=0,target=10,timeLeft=30,playing=false,timerInt=null,spawnInt=null;
+let perfectRun=true,bvkCaught=0;
+let TELEGRAM_LINK="https://t.me/bovikatoken";
+let levels={
+1:{target:10,time:30,dur:7,bomb:0.10,name:"PEMANASAN",desc:"Bebek jalan pelan."},
+2:{target:12,time:30,dur:6,bomb:0.12,name:"MULAI NGEBUT",desc:"Bebek EMAS muncul! +10 BVK"},
+3:{target:15,time:30,dur:5,bomb:0.16,name:"BEBEK EMAS",desc:"Bebek EMAS makin banyak!"},
+4:{target:15,time:30,dur:4.5,bomb:0.20,name:"BOSS DATANG!",desc:"BOSS muncul! Tembak 3x = +50 BVK!"},
+5:{target:18,time:30,dur:4,bomb:0.22,name:"MODE CHAOS",desc:"Bebek + Bom makin banyak!"},
+6:{target:20,time:25,dur:3.5,bomb:0.25,name:"HUJAN BOM",desc:"Jangan kena bom biar tetap SEMPURNA!"},
+7:{target:20,time:25,dur:3,bomb:0.28,name:"SUPER NGEBUT",desc:"Semua bebek ngebut!"},
+8:{target:22,time:25,dur:2.2,bomb:0.45,name:"NERAKA BEBEK",desc:"BOM 45%! Bom jatuh cepet!"},
+9:{target:25,time:20,dur:1.8,bomb:0.55,name:"SEMI FINAL",desc:"BOM 55%! Bom super cepet!"},
+10:{target:30,time:20,dur:1.4,bomb:0.65,name:"FINAL BOSS",desc:"HUJAN BOM 65%! Bebek + BVK SUPER NGEBUT!"}
 };
 function updateUI(){
-  document.getElementById('balTxt').innerText = balance+' BVK';
-  document.getElementById('lvTxt').innerText = level;
-  document.getElementById('hitTxt').innerText = hits;
-  document.getElementById('targetTxt').innerText = target;
-  document.getElementById('timeTxt').innerText = timeLeft;
-  document.getElementById('perfectTxt').innerText = perfectRun ? 'SEMPURNA ⭐' : 'GAGAL SEMPURNA ❌';
-  document.getElementById('perfectTxt').style.color = perfectRun ? '#00e676' : '#ff5252';
-  document.getElementById('bar').style.width = (hits/target*100)+'%';
-  localStorage.setItem('bvk_bal', balance);
+document.getElementById('balTxt').innerText=balance+' BVK';
+document.getElementById('lvTxt').innerText=level;
+document.getElementById('hitTxt').innerText=hits;
+document.getElementById('targetTxt').innerText=target;
+document.getElementById('timeTxt').innerText=timeLeft;
+document.getElementById('perfectTxt').innerText=perfectRun?'SEMPURNA ⭐':'GAGAL ❌';
+document.getElementById('bar').style.width=(hits/target*100)+'%';
+localStorage.setItem('bvk_bal',balance);
 }
 function showMsg(t){let m=document.getElementById('centerMsg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',1100);}
 function startGame(){
-  if(level==1){ perfectRun=true; bvkCaught=0; }
-  let cfg = levels[level]; target=cfg.target; hits=0; timeLeft=cfg.time; playing=true;
-  document.getElementById('btnStart').style.display='none';
-  document.getElementById('levelUp').style.display='none';
-  document.getElementById('claimBtn').style.display='none';
-  document.querySelectorAll('.bvk-special').forEach(e=>e.remove());
-  updateUI(); showMsg('LEVEL '+level+' - '+cfg.name);
-  clearInterval(timerInt); clearInterval(spawnInt);
-  timerInt=setInterval(()=>{ timeLeft--; updateUI(); if(timeLeft<=0) gameOver(false); },1000);
-  let spawnSpeed = level>=8 ? 650 : 850;
-  spawnInt=setInterval(spawn, spawnSpeed);
-  spawn(); spawn();
-  setTimeout(spawnBVK, 1200);
+if(level==1){perfectRun=true;bvkCaught=0;}
+let cfg=levels[level];target=cfg.target;hits=0;timeLeft=cfg.time;playing=true;
+document.getElementById('btnStart').style.display='none';
+document.getElementById('levelUp').style.display='none';
+document.getElementById('claimBtn').style.display='none';
+document.querySelectorAll('.bvk-special').forEach(e=>e.remove());
+updateUI();showMsg('LEVEL '+level+' - '+cfg.name);
+clearInterval(timerInt);clearInterval(spawnInt);
+timerInt=setInterval(()=>{timeLeft--;updateUI();if(timeLeft<=0)gameOver(false);},1000);
+let sp=level>=8?650:850;
+spawnInt=setInterval(spawn,sp);
+spawn();spawn();
+setTimeout(spawnBVK,1200);
 }
 function spawnBVK(){
-  if(!playing) return;
-  let game=document.getElementById('game');
-  let div=document.createElement('div');
-  div.className='bvk-special';
-  div.innerHTML='🦆<br>BVK<br>+25';
-  let randomLeft = 35 + Math.random()*30;
-  let randomTop = 45 + Math.random()*20;
-  div.style.left = randomLeft + '%';
-  div.style.top = randomTop + '%';
-  game.appendChild(div);
-  div.addEventListener('click', ()=>{
-    if(!playing) return;
-    balance+=25; hits++; bvkCaught++;
-    showMsg('🌈 BVK! +25 BVK! 🎉');
-    updateUI(); div.remove();
-    if(hits>=target) gameOver(true);
-  });
-  let stayTime = level>=10 ? 1500 : level>=8 ? 2000 : 2500;
-  setTimeout(()=>div.remove(), stayTime);
-  let nextBVK = level>=10 ? 2000 : level>=8 ? 3000 : 4000;
-  setTimeout(spawnBVK, nextBVK);
+if(!playing)return;
+let game=document.getElementById('game');
+let div=document.createElement('div');
+div.className='bvk-special';
+div.innerHTML='🦆<br>BVK<br>+25';
+div.style.left=(35+Math.random()*30)+'%';
+div.style.top=(45+Math.random()*20)+'%';
+game.appendChild(div);
+div.addEventListener('click',()=>{
+if(!playing)return;
+balance+=25;hits++;bvkCaught++;
+showMsg('BVK! +25 BVK!');
+updateUI();div.remove();
+if(hits>=target)gameOver(true);
+});
+let stay=level>=10?1500:level>=8?2000:2500;
+setTimeout(()=>div.remove(),stay);
+let nxt=level>=10?2000:level>=8?3000:4000;
+setTimeout(spawnBVK,nxt);
 }
+function spawn(){
+if(!playing)return;
+let cfg=levels[level];
+let game=document.getElementById('game');
+if(Math.random()<cfg.bomb){
+let b=document.createElement('div');b.className='bomb';b.innerText='💣';
+b.style.left=Math.random()*80+'vw';
+let bs=level>=10?1.2:level>=9?1.6:level>=8?2:3;
+b.style.animationDuration=bs+'s';
+b.addEventListener('click',()=>{if(!playing)return;balance=Math.max(0,balance-5);perfectRun=false;showMsg('BOOM! -5 BVK');b.remove();updateUI();});
+game.appendChild(b);setTimeout(()=>b.remove(),bs*1000+200);return;
+}
+let d=document.createElement('div');d.className='duck';
+let isGold=level>=2&&Math.random()<0.15;
+let isBoss=level>=4&&Math.random()<0.15;
+if(isGold){d.innerText='🐤';d.classList.add('gold');}
+else if(isBoss){d.innerText='🦆';d.classList.add('boss');d.dataset.hp=3;}
+else d.innerText='🦆';
+if(level>=4&&Math.random()<0.5)d.classList.add('rev');
+d.style.top=(30+Math.random()*45)+'%';
+d.style.animationDuration=(cfg.dur+Math.random())+'s';
+game.appendChild(d);
+d.addEventListener('click',()=>{
+if(!playing)return;
+if(isBoss){let hp=parseInt(d.dataset.hp)-1;d.dataset.hp=hp;if(hp>0){showMsg('BOSS KENA! Sisa '+hp+'x');return;}balance+=50;hits++;showMsg('BOSS TUMBANG! +50 BVK');}
+else if(isGold){balance+=10;showMsg('EMAS! +10 BVK');}
+else{balance+=2;hits++;showMsg('+2 BVK');}
+updateUI();d.remove();
+if(hits>=target)gameOver(true);
+});
+setTimeout(()=>d.remove(),8000);
+}
+function gameOver(win){
+playing=false;clearInterval(timerInt);clearInterval(spawnInt);
+document.querySelectorAll('.duck,.bomb,.bvk-special').forEach(e=>e.remove());
+if(win){
+if(level>=10){
+balance+=500;updateUI();
+document.getElementById('luTitle').innerText='KAMU TAMAT!';
+if(perfectRun){document.getElementById('luDesc').innerHTML='LEGENDA BVK! PERFECT RUN!<br>Bonus +500 BVK!<br>Saldo: '+balance+' BVK<br><br>Klaim 100 BVK ASLI!';document.getElementById('claimBtn').style.display='block';}
+else{document.getElementById('luDesc').innerHTML='Kamu tamat! Tapi bukan Perfect.<br>Bonus +500 BVK!<br>Saldo: '+balance+' BVK';document.getElementById('claimBtn').style.display='none';}
+document.getElementById('luBtn').innerText='MAIN LAGI DARI LEVEL 1';
+document.getElementById('luBtn').onclick=()=>{level=1;startGame();};
+document.getElementById('levelUp').style.display='flex';return;
+}
+level++;let cfg=levels[level];
+document.getElementById('luTitle').innerText='LEVEL '+level+'!';
+document.getElementById('luDesc').innerHTML=cfg.name+'<br>'+cfg.desc+'<br>Saldo: '+balance+' BVK';
+document.getElementById('luBtn').innerText='LANJUT LEVEL '+level;
+document.getElementById('luBtn').onclick=startGame;
+document.getElementById('levelUp').style.display='flex';
+}else{
+perfectRun=false;updateUI();showMsg('WAKTU HABIS!');
+document.getElementById('btnStart').style.display='block';
+document.getElementById('btnStart').innerText='COBA LAGI LEVEL '+level;
+}
+}
+document.getElementById('btnStart').addEventListener('click',startGame);
+document.getElementById('luBtn').addEventListener('click',()=>{if(level>=10){level=1;}startGame();});
+document.getElementById('claimBtn').addEventListener('click',()=>{
+let code='BVK-PERFECT-'+Date.now().toString().slice(-6);
+let msg=encodeURIComponent('Halo Dev BVK! Saya TAMAT 10 LEVEL SEMPURNA!\nSaldo: '+balance+' BVK\nBVK Ditangkap: '+bvkCaught+'x\nKode: '+code+'\nMau klaim 100 BVK ASLI dong!');
+window.open(TELEGRAM_LINK+'?text='+msg,'_blank');
+});
+updateUI();
+</script>
+</body>
+</html>
