@@ -1,3 +1,21 @@
+# Bovika Token (BVK)
+
+Token dan game on-chain di Polygon Mainnet. Semua smart contract sudah terverifikasi (Sourcify, Etherscan, Blockscout).
+
+## Smart Contracts
+
+| Contract | Address | Polygonscan |
+| --- | --- | --- |
+| Bovika Token | `0x5E64272e4eED4F7Dd62Bb967cF42CC806DC64D89` | [View](https://polygonscan.com/address/0x5E64272e4eED4F7Dd62Bb967cF42CC806DC64D89#code) |
+| Mining | `0x64e88eb01CC046c82E02AC7e45f5d89Bf9caF9B1` | [View](https://polygonscan.com/address/0x64e88eb01CC046c82E02AC7e45f5d89Bf9caF9B1#code) |
+| DuckHuntStreak | `0x1d8aD5221Fa6Ca95127b2C603b1Bcb0ccE5fd8eF` | [View](https://polygonscan.com/address/0x1d8aD5221Fa6Ca95127b2C603b1Bcb0ccE5fd8eF#code) |
+
+## Network
+
+- **Chain**: Polygon Mainnet
+- **Chain ID**: 137
+- **Explorer**: https://polygonscan.com
+
 ## DuckHuntStreak
 
 Game tap bebek + check-in harian, reward langsung BVK dari smart contract.
