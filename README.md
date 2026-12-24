@@ -37,3 +37,23 @@ Check-in tiap hari berturut-turut buat naikin streak:
 | Hari lainnya | 1 BVK |
 
 Kalau bolong sehari, streak reset balik ke hari ke-1.
+## Bovika Mining
+
+Mining harian + bonus referral 20 level, reward langsung BVK dari smart contract.
+
+### Mining
+- Klik mine dapet **50 BVK**
+- Cooldown **24 jam** per wallet, habis itu bisa mine lagi
+
+### Referral / Affiliate
+Daftar sekali pakai alamat referrer, referrer nggak bisa diganti. Tiap downline kamu mining, kamu dapet bonus:
+
+| Level | Bonus | Dari 50 BVK |
+| --- | --- | --- |
+| Level 1-5 | 5% | 2.5 BVK |
+| Level 6-10 | 2% | 1 BVK |
+| Level 11-20 | 0.5% | 0.25 BVK |
+
+Total bonus maksimal **20 BVK (40%)** per mining kalau upline-nya full 20 level.
+
+Bonus nggak langsung masuk wallet, numpuk dulu di `pendingBonus`, terus di-claim manual pakai `claimBonus()`.
